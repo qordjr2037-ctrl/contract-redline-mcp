@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.qordjr2037-ctrl/contract-redline-mcp",
+  "title": "Contract Redline & NDA Review MCP",
+  "description": "Audit B2B SaaS contracts and NDAs for auto-renewal traps, liability caps, and redlines.",
+  "repository": {
+    "url": "https://github.com/qordjr2037-ctrl/contract-redline-mcp",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/qordjr2037-ctrl/contract-redline-mcp/releases/download/v1.0.0/contract-redline-mcp-1.0.0.mcpb",
+      "fileSha256": "7330dbbd1694fc27fa4df6da2bc930f29aeb776c9a1cd41f224b2a708cbda693",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

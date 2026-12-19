@@ -1,0 +1,26 @@
+{
+  "name": "contract-redline-mcp",
+  "version": "1.0.0",
+  "description": "Offline MCP server and CLI to audit B2B SaaS contracts and NDAs for auto-renewal traps, liability caps, IP ownership, and redlines.",
+  "main": "index.js",
+  "bin": {
+    "contract-redline-mcp": "index.js"
+  },
+  "scripts": {
+    "test": "node index.js --self-test"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/qordjr2037-ctrl/contract-redline-mcp"
+  },
+  "keywords": [
+    "mcp",
+    "contract-review",
+    "contract-redline",
+    "nda-review",
+    "auto-renewal",
+    "legal-tech",
+    "b2b-saas"
+  ]
+}

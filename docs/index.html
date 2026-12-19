@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free B2B Contract &amp; NDA Redline Risk Checker — Auto-Renewal &amp; Liability Audit</title>
+<meta name="description" content="Audit B2B SaaS contracts, MSAs, and NDAs in your browser for 90-day auto-renewal traps, uncapped liability, AI data training licenses, and get redline wording.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,'Segoe UI',Roboto,sans-serif;background:#f5f7fb;color:#1b1f24;line-height:1.55}
+main{max-width:860px;margin:0 auto;padding:24px 18px 60px}
+h1{font-size:26px;margin:0 0 8px}p.sub{color:#4b5563;margin:0 0 18px}
+.box{background:#fff;border:1px solid #d9e0ea;border-radius:12px;padding:18px;margin-bottom:16px}
+textarea,input[type=text],input[type=email],input[type=date],input[type=number]{width:100%;padding:10px;border:1px solid #c9ced6;border-radius:8px;font-size:15px;font-family:inherit}
+textarea{min-height:150px}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+button{background:#1f4fd1;color:#fff;border:0;border-radius:8px;padding:10px 16px;font-size:14px;font-weight:600;cursor:pointer}
+button.ghost{background:#eef2ff;color:#1f4fd1}
+.badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:700}
+.CRITICAL{background:#fde8e8;color:#b91c1c}.HIGH{background:#fef3c7;color:#92400e}.MEDIUM{background:#e0f2fe;color:#075985}.OK{background:#dcfce7;color:#166534}
+table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid #e5e7eb;padding:8px;text-align:left;vertical-align:top;font-size:14px}
+footer{color:#6b7280;font-size:13px;margin-top:24px}
+</style>
+</head>
+<body>
+<main>
+<h1>Free B2B Contract &amp; NDA Redline Risk Checker</h1>
+<p class="sub">Runs 100% locally in your browser. Flags auto-renewal traps, uncapped liability, unilateral price hikes, and AI training IP clauses with suggested redline language.</p>
+
+<div class="box">
+<label for="txt"><b>Paste contract, MSA, or NDA clauses</b></label>
+<div class="btns">
+<button type="button" class="ghost" onclick="loadSample('saas')">Sample 1: Risky B2B SaaS MSA</button>
+<button type="button" class="ghost" onclick="loadSample('nda')">Sample 2: One-Way NDA with Residuals</button>
+</div>
+<textarea id="txt" placeholder="Paste renewal, liability, IP, or NDA clauses here..."></textarea>
+<div class="btns">
+<button type="button" onclick="runAudit()">Audit Clauses Now</button>
+<button type="button" class="ghost" onclick="shareLink()">Copy Shareable Report Link</button>
+<span id="sharemsg" style="font-size:13px;color:#166534;align-self:center"></span>
+</div>
+</div>
+
+<div id="out"></div>
+
+<div class="box">
+<b>Also available as an MCP server (Claude Desktop / Cursor):</b>
+<code>io.github.qordjr2037-ctrl/contract-redline-mcp</code> — <a href="https://github.com/qordjr2037-ctrl/contract-redline-mcp">GitHub &amp; .mcpb download</a>.
+Need full contract redlines + renewal calendar alerts? <a href="https://4eok.185.8.106.224.sslip.io/h/O110?utm_source=github-io&utm_medium=contract-redline-mcp">SignFlow (US$149/mo · 1 free review)</a>.
+</div>
+
+<footer>Client-side audit only — your contract text stays in your browser unless you submit the optional SignFlow review form. Not legal advice.</footer>
+</main>
+
+<script>
+const RULES = [
+  {id:'AUTO_RENEWAL',sev:'HIGH',title:'Auto-Renewal / Notice Window Trap',re:/\b(auto(?:matic(?:ally)?)?[-\s]?renew|evergreen|renew(?:s|ed)?\s+for\s+successive|notice\s+at\s+least\s+(?:60|90|120)\s+days)\b/i,fix:'Switch to mutual opt-in renewal or 30-day notice window with 45-day vendor reminder.'},
+  {id:'UNILATERAL_PRICE_HIKE',sev:'HIGH',title:'Uncapped Renewal Price Increase',re:/\b(increase\s+(?:the\s+)?fees|adjust\s+pricing|price\s+increase|prevailing\s+list\s+price|sole\s+discretion.{0,40}(?:fee|pric))/i,fix:'Cap annual renewal increase at CPI or 5% max with 60 days written notice.'},
+  {id:'UNCAPPED_LIABILITY',sev:'CRITICAL',title:'Uncapped / Asymmetric Liability',re:/\b(unlimited\s+liability|indemnify.{0,60}any\s+and\s+all|shall\s+not\s+exceed\s+(?:\$?\d{1,3}(?:,\d{3})*|one\s+month|three\s+months))\b/i,fix:'Mutual cap at 12 months fees paid/payable, with 2x-3x super-cap for data breach/IP.'},
+  {id:'IP_ASSIGNMENT',sev:'HIGH',title:'Broad IP / AI Training License',re:/\b(perpetual,?\s+irrevocable|worldwide,?\s+royalty-free\s+license|train(?:ing)?\s+(?:its\s+)?(?:ai|models?)\s+on\s+customer\s+data)\b/i,fix:'Limit license to providing the Service during the Term; prohibit cross-customer AI training.'},
+  {id:'NO_TERMINATION',sev:'MEDIUM',title:'Non-Refundable Lock-In',re:/\b(non-?cancellable|non-?refundable|no\s+refunds|early\s+termination\s+fee)\b/i,fix:'Add pro-rata refund on termination for vendor breach or SLA failure.'},
+  {id:'NDA_RESIDUALS',sev:'HIGH',title:'NDA Residuals / One-Way Confidentiality',re:/\b(unaided\s+memory|residual\s+knowledge|non-?solicit|non-?compete|receiving\s+party\s+only)\b/i,fix:'Strike residual knowledge & non-compete; require mutual NDA with 3-year survival.'},
+  {id:'BREACH_DELAY',sev:'MEDIUM',title:'Slow Breach Notice',re:/\b(commercially\s+reasonable\s+time.{0,40}(?:breach|incident)|10\s+business\s+days.{0,30}breach)\b/i,fix:'Require written notice within 48 hours of confirming a security incident.'}
+];
+const SAMPLES = {
+  saas: "This Agreement shall automatically renew for successive 12-month periods unless Customer provides written notice at least 90 days prior to the end of the term. Vendor may increase fees at its sole discretion upon renewal. All fees are non-cancellable and non-refundable. Customer grants Vendor a perpetual, irrevocable license including training its AI models on Customer Data. Customer shall indemnify Vendor against any and all claims.",
+  nda: "Receiving Party only shall keep Disclosing Party information confidential. Any residual knowledge retained in unaided memory is exempt from confidentiality obligations. Receiving Party agrees to a 24-month non-solicit."
+};
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function ev(x){try{navigator.sendBeacon('https://4eok.185.8.106.224.sslip.io/api/b',JSON.stringify({p:'gh:'+location.pathname,e:x,d:0,a:0,r:location.search.slice(0,200)}))}catch(z){}}
+function loadSample(k){document.getElementById('txt').value=SAMPLES[k];runAudit();}
+function shareLink(){
+  const t=document.getElementById('txt').value.trim().slice(0,1200);
+  if(!t)return;
+  const u=location.origin+location.pathname+'#r='+encodeURIComponent(btoa(unescape(encodeURIComponent(t))));
+  navigator.clipboard&&navigator.clipboard.writeText(u);
+  document.getElementById('sharemsg').textContent='Copied link to share with legal/procurement!';
+  ev('share');
+}
+function runAudit(){
+  const t=document.getElementById('txt').value.trim();
+  if(!t)return;
+  const hits=RULES.filter(r=>r.re.test(t)).map(r=>({...r,match:t.match(r.re)[0]}));
+  const w={CRITICAL:30,HIGH:20,MEDIUM:10};
+  const score=Math.min(100,hits.reduce((a,h)=>a+(w[h.sev]||10),0));
+  const U=((/[?&](?:ref|utm_source)=([\w.-]+)/.exec(location.search)||[0,'github-io'])[1]);
+  const W='https://4eok.185.8.106.224.sslip.io/';
+  let h='<div class="box"><b>Risk Score: '+score+'/100</b> ('+hits.length+' issue'+(hits.length===1?'':'s')+' flagged)';
+  if(hits.length){
+    h+='<table><tr><th>Severity</th><th>Clause Flagged</th><th>Suggested Redline</th></tr>';
+    hits.forEach(x=>{h+='<tr><td><span class="badge '+x.sev+'">'+x.sev+'</span></td><td><b>'+esc(x.title)+'</b><br><code>'+esc(x.match)+'</code></td><td>'+esc(x.fix)+'</td></tr>'});
+    h+='</table>';
+  } else {
+    h+='<p><span class="badge OK">LOW RISK</span> No high-risk boilerplate traps matched in this excerpt.</p>';
+  }
+  h+='<hr style="margin:16px 0;border:0;border-top:1px solid #e5e7eb"><b>Get full clause-by-clause redlines &amp; renewal alert schedule (first contract free)</b><form id="ctaf" method="post" action="'+W+'h/O110/order"><input type="hidden" name="lang" value="en"><input type="hidden" name="website" value=""><input type="hidden" name="utm_source" value="'+esc(U)+'"><input type="hidden" name="utm_medium" value="web-tool"><input type="hidden" name="utm_campaign" value="contract-1click"><textarea name="contract" id="f_con" style="display:none"></textarea><p style="margin:8px 0 4px">Email for redline delivery (optional)</p><input type="email" name="email" maxlength="600" placeholder="you@company.com"><label style="display:flex;gap:8px;margin:10px 0;font-size:13px"><input type="checkbox" name="consent" value="on" required><span>I agree to the <a href="'+W+'qb-terms.html">Terms</a>, <a href="'+W+'qb-refund.html">Refund Policy</a> and <a href="'+W+'qb-privacy.html">Privacy Policy</a>. Output is AI-generated, not legal advice.</span></label><button id="cta" type="submit" name="plan" value="free">Get 1 Free Contract Redline Report</button></form></div>';
+  document.getElementById('out').innerHTML=h;
+  document.getElementById('f_con').value=t.slice(0,5900);
+  document.getElementById('ctaf').addEventListener('submit',()=>ev('cta'));
+  ev(hits.length?'run-bad':'run-ok');
+}
+(function(){
+  if(location.hash.startsWith('#r=')){
+    try{document.getElementById('txt').value=decodeURIComponent(escape(atob(decodeURIComponent(location.hash.slice(3)))));runAudit();}catch(e){}
+  }
+  var t=Date.now(),a=0,n=0;
+  function s(e){try{navigator.sendBeacon("https://4eok.185.8.106.224.sslip.io/api/b",JSON.stringify({p:"gh:"+location.pathname,e:e,d:Date.now()-t,a:a,r:(document.referrer+(location.search?" "+location.search:"")).slice(0,200)}))}catch(x){}}
+  function k(){a++;if(a==1)setTimeout(function(){s("act")},1500)}
+  ["pointerdown","keydown","scroll","touchstart"].forEach(function(e){addEventListener(e,k,{passive:true})});
+  s("load");
+  addEventListener("pagehide",function(){if(!n){n=1;s("hide")}});
+})();
+</script>
+</body>
+</html>

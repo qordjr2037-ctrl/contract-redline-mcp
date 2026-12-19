@@ -1,0 +1,20 @@
+{
+  "dxt_version": "0.1",
+  "name": "contract-redline-mcp",
+  "version": "1.0.0",
+  "description": "Audit B2B SaaS contracts and NDAs for auto-renewal traps, liability caps, and redlines.",
+  "author": {
+    "name": "qordjr2037-ctrl",
+    "url": "https://github.com/qordjr2037-ctrl/contract-redline-mcp"
+  },
+  "server": {
+    "type": "node",
+    "entry_point": "index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/index.js"
+      ]
+    }
+  }
+}
