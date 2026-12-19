@@ -1,5 +1,7 @@
 # Contract Redline & NDA Review MCP (`contract-redline-mcp`)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-qordjr2037-ctrl-contract-redline-mcp-90a404b9/badge.svg)](https://www.tensorblock.co/mcp/servers/github-qordjr2037-ctrl-contract-redline-mcp-90a404b9)
+
 Zero-dependency **Model Context Protocol (MCP)** server and offline web checker to audit B2B SaaS contracts, MSAs, and NDAs for auto-renewal traps, uncapped liability, unilateral price increases, and broad AI-training IP clauses.
 
 - **Free browser checker (no data uploaded):** https://qordjr2037-ctrl.github.io/contract-redline-mcp/
