@@ -30,21 +30,28 @@ footer{color:#6b7280;font-size:13px;margin-top:24px}
 <h1>Free B2B Contract &amp; NDA Redline Risk Checker</h1>
 <p class="sub">Runs 100% locally in your browser. Flags auto-renewal traps, uncapped liability, unilateral price hikes, and AI training IP clauses with suggested redline language.</p>
 
-<div class="box">
-<label for="txt"><b>Paste contract, MSA, or NDA clauses</b></label>
-<div class="btns">
-<button type="button" class="ghost" onclick="loadSample('saas')">Sample 1: Risky B2B SaaS MSA</button>
-<button type="button" class="ghost" onclick="loadSample('nda')">Sample 2: One-Way NDA with Residuals</button>
-</div>
-<textarea id="txt" placeholder="Paste renewal, liability, IP, or NDA clauses here..."></textarea>
-<div class="btns">
-<button type="button" onclick="runAudit()">Audit Clauses Now</button>
-<button type="button" class="ghost" onclick="shareLink()">Copy Shareable Report Link</button>
-<span id="sharemsg" style="font-size:13px;color:#166534;align-self:center"></span>
+<div class="box" style="background:#f0fdf4;border-color:#86efac">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+  <div><b>1-Tap Instant Demo (Mobile-Friendly)</b> — Pre-loaded with a risky B2B SaaS MSA below. Tap to switch or paste your own clause:</div>
+  <div class="btns" style="margin:0">
+    <button type="button" style="background:#16a34a" onclick="loadSample('saas',false)">1-Tap: Risky SaaS MSA</button>
+    <button type="button" class="ghost" onclick="loadSample('nda',false)">1-Tap: One-Way NDA</button>
+    <button type="button" class="ghost" onclick="clearAndFocus()">Paste My Clause</button>
+  </div>
 </div>
 </div>
 
 <div id="out"></div>
+
+<div class="box">
+<label for="txt"><b>Edit or paste your contract, MSA, or NDA clauses</b></label>
+<textarea id="txt" placeholder="Paste renewal, liability, IP, or NDA clauses here..."></textarea>
+<div class="btns">
+<button type="button" onclick="runAudit(false)">Audit Clauses Now</button>
+<button type="button" class="ghost" onclick="shareLink()">Copy Shareable Report Link (#r=)</button>
+<span id="sharemsg" style="font-size:13px;color:#166534;align-self:center"></span>
+</div>
+</div>
 
 <div class="box">
 <b>Also available as an MCP server (Claude Desktop / Cursor):</b>
@@ -70,25 +77,33 @@ const SAMPLES = {
   nda: "Receiving Party only shall keep Disclosing Party information confidential. Any residual knowledge retained in unaided memory is exempt from confidentiality obligations. Receiving Party agrees to a 24-month non-solicit."
 };
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function ev(x){try{navigator.sendBeacon('https://4eok.185.8.106.224.sslip.io/api/b',JSON.stringify({p:'gh:'+location.pathname,e:x,d:0,a:0,r:location.search.slice(0,200)}))}catch(z){}}
-function loadSample(k){document.getElementById('txt').value=SAMPLES[k];runAudit();}
+function ev(x){try{navigator.sendBeacon('https://4eok.185.8.106.224.sslip.io/api/b',JSON.stringify({p:'gh:'+location.pathname,e:x,d:0,a:0,r:(document.referrer+(location.search?' '+location.search:'')).slice(0,200)}))}catch(z){}}
+function loadSample(k,isAuto){document.getElementById('txt').value=SAMPLES[k];runAudit(!!isAuto);}
+function clearAndFocus(){const el=document.getElementById('txt');el.value='';el.focus();el.scrollIntoView({behavior:'smooth',block:'center'});}
+function syncContract(){
+  const f=document.getElementById('f_con');
+  const txt=document.getElementById('txt');
+  if(f&&txt)f.value=(txt.value.trim()||SAMPLES.saas).slice(0,5900);
+}
 function shareLink(){
   const t=document.getElementById('txt').value.trim().slice(0,1200);
   if(!t)return;
   const u=location.origin+location.pathname+'#r='+encodeURIComponent(btoa(unescape(encodeURIComponent(t))));
-  navigator.clipboard&&navigator.clipboard.writeText(u);
-  document.getElementById('sharemsg').textContent='Copied link to share with legal/procurement!';
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).catch(()=>{});}
+  ['sharemsg','sharemsg2'].forEach(id=>{const m=document.getElementById(id);if(m)m.textContent='Copied #r= audit link — share with legal/procurement!';});
   ev('share');
 }
-function runAudit(){
+function runAudit(isAuto){
   const t=document.getElementById('txt').value.trim();
   if(!t)return;
   const hits=RULES.filter(r=>r.re.test(t)).map(r=>({...r,match:t.match(r.re)[0]}));
   const w={CRITICAL:30,HIGH:20,MEDIUM:10};
   const score=Math.min(100,hits.reduce((a,h)=>a+(w[h.sev]||10),0));
-  const U=((/[?&](?:ref|utm_source)=([\w.-]+)/.exec(location.search)||[0,'github-io'])[1]);
+  const sp=new URLSearchParams(location.search);
+  const U=sp.get('utm_source')||sp.get('ref')||'github-io';
+  const M=sp.get('utm_medium')||'contract-redline-mcp';
   const W='https://4eok.185.8.106.224.sslip.io/';
-  let h='<div class="box"><b>Risk Score: '+score+'/100</b> ('+hits.length+' issue'+(hits.length===1?'':'s')+' flagged)';
+  let h='<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><b>Risk Score: '+score+'/100</b> ('+hits.length+' issue'+(hits.length===1?'':'s')+' flagged)'+(isAuto?' <span class="badge MEDIUM">LIVE DEMO</span>':'')+'</div><div style="display:flex;gap:8px;align-items:center"><button type="button" class="ghost" style="padding:6px 12px;font-size:13px" onclick="shareLink()">Share Report (#r=)</button><span id="sharemsg2" style="font-size:12px;color:#166534"></span></div></div>';
   if(hits.length){
     h+='<table><tr><th>Severity</th><th>Clause Flagged</th><th>Suggested Redline</th></tr>';
     hits.forEach(x=>{h+='<tr><td><span class="badge '+x.sev+'">'+x.sev+'</span></td><td><b>'+esc(x.title)+'</b><br><code>'+esc(x.match)+'</code></td><td>'+esc(x.fix)+'</td></tr>'});
@@ -96,15 +111,19 @@ function runAudit(){
   } else {
     h+='<p><span class="badge OK">LOW RISK</span> No high-risk boilerplate traps matched in this excerpt.</p>';
   }
-  h+='<hr style="margin:16px 0;border:0;border-top:1px solid #e5e7eb"><b>Get full clause-by-clause redlines &amp; renewal alert schedule (first contract free)</b><form id="ctaf" method="post" action="'+W+'h/O110/order"><input type="hidden" name="lang" value="en"><input type="hidden" name="website" value=""><input type="hidden" name="utm_source" value="'+esc(U)+'"><input type="hidden" name="utm_medium" value="web-tool"><input type="hidden" name="utm_campaign" value="contract-1click"><textarea name="contract" id="f_con" style="display:none"></textarea><p style="margin:8px 0 4px">Email for redline delivery (optional)</p><input type="email" name="email" maxlength="600" placeholder="you@company.com"><label style="display:flex;gap:8px;margin:10px 0;font-size:13px"><input type="checkbox" name="consent" value="on" required><span>I agree to the <a href="'+W+'qb-terms.html">Terms</a>, <a href="'+W+'qb-refund.html">Refund Policy</a> and <a href="'+W+'qb-privacy.html">Privacy Policy</a>. Output is AI-generated, not legal advice.</span></label><div class="btns"><button id="cta" type="submit" name="plan" value="free">Get 1 Free Contract Redline Report (5s)</button><button type="submit" name="plan" value="paid" class="ghost" style="border:1px solid #1f4fd1">Start Pro ($149/mo · Polar)</button></div></form></div>';
+  h+='<hr style="margin:16px 0;border:0;border-top:1px solid #e5e7eb"><b>Get full clause-by-clause redlines &amp; renewal alert schedule (first contract free, ~60s)</b><form id="ctaf" method="post" action="'+W+'h/O110/order"><input type="hidden" name="lang" value="en"><input type="hidden" name="website" value=""><input type="hidden" name="utm_source" value="'+esc(U)+'"><input type="hidden" name="utm_medium" value="'+esc(M)+'"><input type="hidden" name="utm_campaign" value="contract-1click"><textarea name="contract" id="f_con" style="display:none"></textarea><p style="margin:8px 0 4px">Email for redline delivery (optional — instant on-screen report even without email)</p><input type="email" name="email" maxlength="600" placeholder="you@company.com (optional)"><label style="display:flex;gap:8px;margin:10px 0;font-size:13px"><input type="checkbox" name="consent" value="on" checked required><span>I agree to the <a href="'+W+'qb-terms.html">Terms</a>, <a href="'+W+'qb-refund.html">Refund Policy</a> and <a href="'+W+'qb-privacy.html">Privacy Policy</a>. Output is AI-generated, not legal advice.</span></label><div class="btns"><button id="cta" type="submit" name="plan" value="free" style="background:#16a34a">Get 1 Free Contract Redline Report (60s)</button><button id="ctaPaid" type="submit" name="plan" value="paid" class="ghost" style="border:1px solid #1f4fd1">Start Pro ($149/mo · Polar)</button></div></form><p style="font-size:12px;color:#6b7280;margin:6px 0 0">Powered by SignFlow 5s Contract Audit · Shareable via <code>#r=</code> URL with zero server storage.</p></div>';
   document.getElementById('out').innerHTML=h;
-  document.getElementById('f_con').value=t.slice(0,5900);
-  document.getElementById('ctaf').addEventListener('submit',()=>ev('cta'));
-  ev(hits.length?'run-bad':'run-ok');
+  syncContract();
+  ['cta','ctaPaid'].forEach(function(id){var b=document.getElementById(id);if(b){b.addEventListener('pointerdown',syncContract);b.addEventListener('click',syncContract);}});
+  document.getElementById('ctaf').addEventListener('submit',function(){syncContract();ev('cta');});
+  if(!isAuto)ev('run-ok');
 }
 (function(){
+  document.getElementById('txt').addEventListener('input',syncContract);
   if(location.hash.startsWith('#r=')){
-    try{document.getElementById('txt').value=decodeURIComponent(escape(atob(decodeURIComponent(location.hash.slice(3)))));runAudit();}catch(e){}
+    try{document.getElementById('txt').value=decodeURIComponent(escape(atob(decodeURIComponent(location.hash.slice(3)))));runAudit(true);}catch(e){loadSample('saas',true);}
+  } else {
+    loadSample('saas',true);
   }
   var t=Date.now(),a=0,n=0;
   function s(e){try{navigator.sendBeacon("https://4eok.185.8.106.224.sslip.io/api/b",JSON.stringify({p:"gh:"+location.pathname,e:e,d:Date.now()-t,a:a,r:(document.referrer+(location.search?" "+location.search:"")).slice(0,200)}))}catch(x){}}
