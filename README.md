@@ -1,9 +1,9 @@
-# Contract Redline & NDA Review MCP (`contract-redline-mcp`)
+# Free B2B Contract Redline & NDA Risk Checker (`contract-redline-mcp`)
 
-Zero-dependency **Model Context Protocol (MCP)** server and offline web checker to audit B2B SaaS contracts, MSAs, and NDAs for auto-renewal traps, uncapped liability, unilateral price increases, and broad AI-training IP clauses.
+> **Run a free 5-second contract audit in your browser (no login, 100% client-side, Ironclad / Juro / DocuSign CLM alternative):**
+> **[Open Free Contract Redline Checker →](https://qordjr2037-ctrl.github.io/contract-redline-mcp/?utm_source=gh-readme&utm_medium=contract-redline-mcp)** · 1-click free automated redline report delivered in 5 seconds (no credit card required).
 
-- **Free browser checker (no data uploaded):** https://qordjr2037-ctrl.github.io/contract-redline-mcp/
-- **Managed contract review & renewal tracking:** [SignFlow](https://4eok.185.8.106.224.sslip.io/h/O110?utm_source=github-readme&utm_medium=contract-redline-mcp)
+Zero-dependency **free B2B SaaS contract redline checker, auto-renewal trap auditor, and Model Context Protocol (MCP) server** to audit MSAs, SaaS order forms, and NDAs for auto-renewal lock-ins, uncapped liability, unilateral price increases, and broad AI-training IP clauses.
 
 ## MCP Tools
 
