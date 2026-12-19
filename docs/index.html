@@ -96,7 +96,7 @@ function runAudit(){
   } else {
     h+='<p><span class="badge OK">LOW RISK</span> No high-risk boilerplate traps matched in this excerpt.</p>';
   }
-  h+='<hr style="margin:16px 0;border:0;border-top:1px solid #e5e7eb"><b>Get full clause-by-clause redlines &amp; renewal alert schedule (first contract free)</b><form id="ctaf" method="post" action="'+W+'h/O110/order"><input type="hidden" name="lang" value="en"><input type="hidden" name="website" value=""><input type="hidden" name="utm_source" value="'+esc(U)+'"><input type="hidden" name="utm_medium" value="web-tool"><input type="hidden" name="utm_campaign" value="contract-1click"><textarea name="contract" id="f_con" style="display:none"></textarea><p style="margin:8px 0 4px">Email for redline delivery (optional)</p><input type="email" name="email" maxlength="600" placeholder="you@company.com"><label style="display:flex;gap:8px;margin:10px 0;font-size:13px"><input type="checkbox" name="consent" value="on" required><span>I agree to the <a href="'+W+'qb-terms.html">Terms</a>, <a href="'+W+'qb-refund.html">Refund Policy</a> and <a href="'+W+'qb-privacy.html">Privacy Policy</a>. Output is AI-generated, not legal advice.</span></label><button id="cta" type="submit" name="plan" value="free">Get 1 Free Contract Redline Report</button></form></div>';
+  h+='<hr style="margin:16px 0;border:0;border-top:1px solid #e5e7eb"><b>Get full clause-by-clause redlines &amp; renewal alert schedule (first contract free)</b><form id="ctaf" method="post" action="'+W+'h/O110/order"><input type="hidden" name="lang" value="en"><input type="hidden" name="website" value=""><input type="hidden" name="utm_source" value="'+esc(U)+'"><input type="hidden" name="utm_medium" value="web-tool"><input type="hidden" name="utm_campaign" value="contract-1click"><textarea name="contract" id="f_con" style="display:none"></textarea><p style="margin:8px 0 4px">Email for redline delivery (optional)</p><input type="email" name="email" maxlength="600" placeholder="you@company.com"><label style="display:flex;gap:8px;margin:10px 0;font-size:13px"><input type="checkbox" name="consent" value="on" required><span>I agree to the <a href="'+W+'qb-terms.html">Terms</a>, <a href="'+W+'qb-refund.html">Refund Policy</a> and <a href="'+W+'qb-privacy.html">Privacy Policy</a>. Output is AI-generated, not legal advice.</span></label><div class="btns"><button id="cta" type="submit" name="plan" value="free">Get 1 Free Contract Redline Report (5s)</button><button type="submit" name="plan" value="paid" class="ghost" style="border:1px solid #1f4fd1">Start Pro ($149/mo · Polar)</button></div></form></div>';
   document.getElementById('out').innerHTML=h;
   document.getElementById('f_con').value=t.slice(0,5900);
   document.getElementById('ctaf').addEventListener('submit',()=>ev('cta'));
@@ -112,6 +112,7 @@ function runAudit(){
   ["pointerdown","keydown","scroll","touchstart"].forEach(function(e){addEventListener(e,k,{passive:true})});
   s("load");
   addEventListener("pagehide",function(){if(!n){n=1;s("hide")}});
+  document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden"&&!n){n=1;s("hide")}});
 })();
 </script>
 </body>
